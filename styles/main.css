@@ -1,0 +1,87 @@
+/* main.css — tokens, base, buttons, form controls */
+:root {
+  --black: #09090D;
+  --dblue: #111827;
+  --navy: #18243A;
+  --grey: #555968;
+  --lgrey: #7C7F8C;
+  --green: #536B55;
+  --dgreen: #33433A;
+  --white: #C7C5B8;
+  --red: #9F303B;
+  --dred: #5A1D25;
+  --amber: #C18B49;
+  --px: 3px; /* size of one UI "pixel" */
+  --font: "Courier New", Courier, "Lucida Console", monospace;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.45;
+  overflow: hidden;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  image-rendering: pixelated;
+}
+.hidden { display: none !important; }
+code { color: var(--amber); }
+a { color: var(--amber); }
+
+/* Pixel border: a solid ring drawn with stacked box-shadows, leaving notched corners. */
+.pixel-border, .btn, .panel, .paper, .enc-frame, .inv-frame, .dropzone, select, input, textarea {
+  box-shadow:
+    0 calc(var(--px) * -1) 0 0 var(--bc, var(--grey)),
+    0 var(--px) 0 0 var(--bc, var(--grey)),
+    calc(var(--px) * -1) 0 0 0 var(--bc, var(--grey)),
+    var(--px) 0 0 0 var(--bc, var(--grey));
+}
+
+.btn {
+  --bc: var(--grey);
+  font: inherit;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--white);
+  background: var(--dblue);
+  border: 0;
+  padding: 8px 18px;
+  margin: var(--px);
+  cursor: pointer;
+  transition: none;
+}
+.btn:hover, .btn:focus-visible { --bc: var(--amber); color: var(--amber); outline: none; background: var(--navy); }
+.btn:active { transform: translateY(2px); }
+.btn:disabled { opacity: 0.35; cursor: not-allowed; --bc: var(--dgrey, #2E3140); }
+.btn.primary { --bc: var(--red); background: var(--dred); }
+.btn.primary:hover, .btn.primary:focus-visible { --bc: var(--amber); }
+.btn.small { padding: 4px 10px; font-size: 13px; }
+.btn.tiny-btn { padding: 1px 6px; font-size: 11px; }
+
+input, textarea, select {
+  --bc: var(--grey);
+  font: inherit;
+  color: var(--white);
+  background: var(--black);
+  border: 0;
+  padding: 6px 8px;
+  margin: var(--px);
+  width: calc(100% - var(--px) * 2);
+}
+input:focus, textarea:focus, select:focus { --bc: var(--amber); outline: none; }
+input[type="checkbox"] { width: auto; box-shadow: none; accent-color: var(--red); margin-right: 8px; }
+input[type="range"] { box-shadow: none; accent-color: var(--amber); padding: 0; }
+
+.tiny { font-size: 12px; color: var(--lgrey); }
+.err { color: #d0555f; }
+.ok { color: #7fa381; }
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--black); }
+::-webkit-scrollbar-thumb { background: var(--grey); }

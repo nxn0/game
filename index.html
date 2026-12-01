@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study or Die</title>
+  <meta name="description" content="A pixel-art survival horror game where the monster quizzes you on your own study notes.">
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/game.css">
+  <link rel="stylesheet" href="styles/menus.css">
+  <link rel="stylesheet" href="styles/effects.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="game" width="320" height="180" aria-label="Game view"></canvas>
+    <div id="crt" aria-hidden="true"></div>
+    <div id="transition" class="hidden" aria-hidden="true"></div>
+  </div>
+
+  <!-- ============ MAIN MENU ============ -->
+  <section id="menu" class="screen">
+    <nav class="menu-nav">
+      <button class="btn menu-btn" data-act="continue" id="btn-continue">Continue</button>
+      <button class="btn menu-btn" data-act="new">New Game</button>
+      <button class="btn menu-btn" data-act="materials">Study Materials</button>
+      <button class="btn menu-btn" data-act="settings">Settings</button>
+      <button class="btn menu-btn" data-act="credits">Credits</button>
+    </nav>
+    <div class="menu-foot" id="menu-stats"></div>
+    <div class="menu-hint">Click anywhere to enable sound · Best with headphones</div>
+  </section>
+
+  <!-- ============ NEW GAME SETUP ============ -->
+  <section id="setup" class="screen panel-screen hidden">
+    <div class="panel wide">
+      <h2>Enrolment form</h2>
+      <p class="sub">Choose what the Examiner will ask about, and how hard it hunts.</p>
+      <div class="cols">
+        <div class="col">
+          <h3>Study material</h3>
+          <ul id="setup-materials" class="checklist"></ul>
+          <button class="btn small" data-act="materials">Upload / manage materials…</button>
+          <h3>Topic</h3>
+          <select id="setup-topic"></select>
+          <h3>Question difficulty</h3>
+          <div class="seg" id="setup-qdiff">
+            <button data-v="easy">Easy</button><button data-v="normal">Normal</button><button data-v="hard">Hard</button>
+          </div>
+          <p class="tiny" id="setup-qdiff-desc"></p>
+        </div>
+        <div class="col">
+          <h3>Survival difficulty</h3>
+          <div class="seg" id="setup-survival">
+            <button data-v="easy">Easy</button><button data-v="normal">Normal</button><button data-v="hard">Hard</button><button data-v="nightmare">Nightmare</button>
+          </div>
+          <p class="tiny" id="setup-survival-desc"></p>
+          <h3>If you say "I don't know"</h3>
+          <select id="setup-skip">
+            <option value="battery">It snuffs your light (-25% battery)</option>
+            <option value="damage">It strikes you (-15 health)</option>
+            <option value="enrage">It becomes faster for a while</option>
+          </select>
+          <h3>Question bank</h3>
+          <div id="setup-bank" class="bank-preview">…</div>
+        </div>
+      </div>
+      <div class="row-actions">
+        <button class="btn" data-act="back">Back</button>
+        <button class="btn primary" id="btn-start">Enter the building</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STUDY MATERIALS ============ -->
+  <section id="materials" class="screen panel-screen hidden">
+    <div class="panel wide">
+      <h2>Study materials</h2>
+      <p class="sub">Everything is parsed in your browser. Nothing is uploaded anywhere.</p>
+      <div class="cols">
+        <div class="col">
+          <label class="dropzone" id="dropzone">
+            <input type="file" id="file-input" multiple accept=".txt,.md,.markdown,.pdf,.docx,.pptx,.odt,.html,.htm,.csv,.json,.png,.jpg,.jpeg,.webp,image/*,text/*">
+            <span class="dz-title">Drop notes here or click to choose</span>
+            <span class="tiny">PDF · DOCX · PPTX · ODT · TXT · Markdown · HTML · CSV · JSON · images (OCR if available)</span>
+          </label>
+          <p class="tiny" id="ocr-status"></p>
+          <div id="upload-log" class="log"></div>
+          <details class="paste">
+            <summary>…or paste notes as text</summary>
+            <input id="paste-name" placeholder="Name (e.g. Biology chapter 3)">
+            <textarea id="paste-text" rows="6" placeholder="Paste your notes here. Definitions like 'Osmosis is the diffusion of water…' or 'Term: meaning' work best."></textarea>
+            <button class="btn small" id="btn-paste">Add pasted notes</button>
+          </details>
+          <h3>Your library</h3>
+          <ul id="material-list" class="mat-list"></ul>
+        </div>
+        <div class="col">
+          <h3>Preview <span id="preview-name" class="tiny"></span></h3>
+          <div id="preview-stats" class="tiny"></div>
+          <pre id="preview-text" class="preview">Select a material to preview the extracted text.</pre>
+          <h3>Sample questions</h3>
+          <div id="preview-questions" class="qpreview"></div>
+          <p class="tiny" id="generator-info"></p>
+        </div>
+      </div>
+      <div class="row-actions"><button class="btn" data-act="back">Back</button></div>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section id="settings" class="screen panel-screen hidden">
+    <div class="panel">
+      <h2>Settings</h2>
+      <div class="form">
+        <label>Master volume <input type="range" min="0" max="1" step="0.05" data-set="master"></label>
+        <label>Music volume <input type="range" min="0" max="1" step="0.05" data-set="music"></label>
+        <label>Effects volume <input type="range" min="0" max="1" step="0.05" data-set="sfx"></label>
+        <label class="chk"><input type="checkbox" data-set="mute"> Mute everything</label>
+        <label class="chk"><input type="checkbox" data-set="voice"> Examiner speaks aloud (speech synthesis)</label>
+        <label>Voice speed <input type="range" min="0.5" max="1.2" step="0.02" data-set="voiceRate"></label>
+        <label>Voice pitch <input type="range" min="0" max="1" step="0.05" data-set="voicePitch"></label>
+        <button class="btn small" id="btn-voice-test">Test voice</button>
+        <label class="chk"><input type="checkbox" data-set="crt"> CRT scanlines &amp; grain</label>
+        <label class="chk"><input type="checkbox" data-set="shake"> Screen shake</label>
+        <label class="chk"><input type="checkbox" data-set="distortion"> Screen distortion</label>
+        <label>AI question endpoint (optional)
+          <input type="url" data-set="aiEndpoint" placeholder="https://your-server/generate-questions">
+        </label>
+        <p class="tiny">Leave empty to use the built-in offline generator. See README for the request/response contract. AI questions are only used if their source passage is found in your notes.</p>
+        <p class="tiny" id="voice-support"></p>
+      </div>
+      <div class="row-actions">
+        <button class="btn" id="btn-reset-settings">Reset</button>
+        <button class="btn" data-act="back">Back</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CREDITS ============ -->
+  <section id="credits" class="screen panel-screen hidden">
+    <div class="panel">
+      <h2>Credits</h2>
+      <div class="credits-art" id="credits-art"></div>
+      <p><b>STUDY OR DIE</b> — a survival horror game about knowing your notes.</p>
+      <p>Design, code, pixel art and procedural audio: built from scratch in HTML, CSS and vanilla JavaScript. No engines, no frameworks, no image or sound files.</p>
+      <p>Every sprite and tile is drawn pixel by pixel in code. Portraits in menus are CSS <code>box-shadow</code> pixel art.</p>
+      <p>Sample notes ("Cell Biology Basics") are included so you can play before uploading your own.</p>
+      <p class="tiny">Thanks for studying. It is still grading you.</p>
+      <div class="row-actions"><button class="btn" data-act="back">Back</button></div>
+    </div>
+  </section>
+
+  <!-- ============ PAUSE ============ -->
+  <section id="pause" class="screen panel-screen hidden">
+    <div class="panel narrow">
+      <h2>Paused</h2>
+      <nav class="menu-nav vertical">
+        <button class="btn" data-act="resume">Resume</button>
+        <button class="btn" data-act="save">Save game</button>
+        <button class="btn" data-act="settings">Settings</button>
+        <button class="btn" data-act="quit">Save &amp; quit to menu</button>
+      </nav>
+      <table class="controls">
+        <tr><td>W A S D</td><td>Move</td></tr><tr><td>Shift</td><td>Sprint (loud)</td></tr>
+        <tr><td>E</td><td>Interact</td></tr><tr><td>F</td><td>Flashlight</td></tr>
+        <tr><td>Q</td><td>Inventory &amp; notes</td></tr><tr><td>Space</td><td>Hide in locker / listen</td></tr>
+        <tr><td>H</td><td>Use first-aid kit</td></tr><tr><td>Esc</td><td>Pause</td></tr>
+      </table>
+      <p class="tiny" id="pause-stats"></p>
+    </div>
+  </section>
+
+  <!-- ============ GAME OVER / VICTORY ============ -->
+  <section id="gameover" class="screen panel-screen hidden">
+    <div class="panel narrow end">
+      <h2 class="blood">You failed the examination</h2>
+      <div class="end-art" id="gameover-art"></div>
+      <div id="gameover-stats" class="end-stats"></div>
+      <nav class="menu-nav vertical">
+        <button class="btn primary" data-act="retry" id="btn-retry">Retry from last save</button>
+        <button class="btn" data-act="menu">Main menu</button>
+      </nav>
+    </div>
+  </section>
+  <section id="victory" class="screen panel-screen hidden">
+    <div class="panel narrow end">
+      <h2>You escaped</h2>
+      <p class="sub">Cold night air. Behind you, the gate grinds shut. Somewhere inside, it is already writing the next paper.</p>
+      <div id="victory-stats" class="end-stats"></div>
+      <nav class="menu-nav vertical"><button class="btn primary" data-act="menu">Main menu</button></nav>
+    </div>
+  </section>
+
+  <!-- ============ IN-GAME OVERLAYS ============ -->
+  <section id="note" class="overlay hidden">
+    <div class="paper">
+      <div class="note-title"></div>
+      <div class="note-text"></div>
+      <div class="note-hint">[E] close</div>
+    </div>
+  </section>
+
+  <section id="inventory" class="overlay hidden">
+    <div class="inv-frame">
+      <div class="inv-head">
+        <button class="inv-tab" data-tab="items">Items</button><button class="inv-tab" data-tab="notes">Notes</button>
+        <span class="inv-stats"></span>
+      </div>
+      <div class="inv-body"><ul class="inv-list"></ul><div class="inv-detail"></div></div>
+      <div class="inv-foot">W/S select · A/D switch tab · E use/read · Q close
+        <button class="btn small inv-use">Use</button><button class="btn small inv-close">Close</button></div>
+    </div>
+  </section>
+
+  <section id="encounter" class="overlay encounter hidden">
+    <div class="enc-frame">
+      <div class="enc-portrait-wrap"><div id="enc-portrait" class="enc-portrait"></div></div>
+      <div class="enc-body">
+        <div class="enc-speaker" id="enc-speaker">THE EXAMINER</div>
+        <div class="enc-line" id="enc-line"></div>
+        <div class="enc-question" id="enc-question"></div>
+        <div class="enc-meta" id="enc-meta"></div>
+        <div id="enc-answer-area">
+          <div class="enc-options" id="enc-options"></div>
+          <div class="enc-input-row">
+            <input id="enc-input" autocomplete="off" spellcheck="false">
+            <button class="btn small" id="enc-mic" title="Answer with your voice">Mic</button>
+            <button class="btn small primary" id="enc-submit">Answer</button>
+          </div>
+          <div class="enc-mic-status" id="enc-mic-status"></div>
+          <div class="enc-actions">
+            <button class="btn small" id="enc-skip">I don't know</button>
+            <div class="enc-timer"><div id="enc-timer-bar"></div></div>
+          </div>
+        </div>
+        <div class="enc-feedback hidden" id="enc-feedback"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="fatal" class="overlay hidden">
+    <div class="panel narrow"><h2>Something broke</h2><pre id="fatal-msg"></pre><button class="btn" onclick="location.reload()">Reload</button></div>
+  </section>
+
+  <script src="js/util.js"></script>
+  <script src="js/font.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/tiles.js"></script>
+  <script src="js/collision.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/save-system.js"></script>
+  <script src="js/document-parser.js"></script>
+  <script src="js/questions.js"></script>
+  <script src="js/sample-material.js"></script>
+  <script src="js/voice.js"></script>
+  <script src="js/inventory.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/monster.js"></script>
+  <script src="js/ai-director.js"></script>
+  <script src="js/lighting.js"></script>
+  <script src="js/dialogue.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
